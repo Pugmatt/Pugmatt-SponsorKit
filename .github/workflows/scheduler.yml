@@ -5,13 +5,19 @@ on:
   schedule:
     - cron: '0 0 * * *'
   push:
-    branches: [ circle, static ]
+    branches: [circle, static]
 
 jobs:
   update-sponsors:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        branch: [circle, static]
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'push' && github.ref_name || matrix.branch }}
 
       - name: Set node
         uses: actions/setup-node@v4
@@ -31,5 +37,6 @@ jobs:
         with:
           message: "chore: update sponsors.svg"
           add: "sponsors.*"
+          branch: ${{ github.event_name == 'push' && github.ref_name || matrix.branch }}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
